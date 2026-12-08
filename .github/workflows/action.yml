@@ -1,5 +1,11 @@
 name: PQC Readiness
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
 permissions:
   contents: read
   security-events: write
@@ -7,9 +13,16 @@ permissions:
 
 jobs:
   cbom-guard:
+    name: Self-Scan with cbom-guard Action
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: CoraxCoLAB/cbom-guard@v0.1.0
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run cbom-guard on src/
+        uses: ./
         with:
+          path: src
           fail-on: critical
+          upload-sarif: "true"
+          comment-pr: "false"
